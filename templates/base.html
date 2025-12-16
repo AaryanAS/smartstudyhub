@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Study Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.0">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#4CAF50">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">🎓 Smart Study Hub</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                {% if not session.is_admin %}
+                    <li><a href="/study-materials">Study Materials</a></li>
+                    <li><a href="/quizzes">Quizzes</a></li>
+                    <li><a href="/discussions">Discussions</a></li>
+                    <li><a href="/career-guidance">Career Guidance</a></li>
+                {% endif %}
+                {% if session.is_admin %}
+                    <li><a href="/admin" style="color: #ffd700;">⚙️ Admin Panel</a></li>
+                {% endif %}
+                {% if session.username %}
+                    <li><a href="/logout">Logout ({{ session.username }})</a></li>
+                {% else %}
+                    <li><a href="/login">Login</a></li>
+                    <li><a href="/register">Register</a></li>
+                {% endif %}
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Smart Study Hub - Bridging the Digital Divide in Education</p>
+            <p id="offline-status">Status: <span id="connection-status">Online</span></p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

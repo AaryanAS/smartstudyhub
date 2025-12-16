@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Study Material - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📚 Edit Study Material</h1>
+        <p>Update educational content</p>
+        <a href="/admin/materials" class="btn btn-secondary">← Back to Materials</a>
+    </div>
+
+    <div class="admin-form-container">
+        <form id="editMaterialForm" class="admin-form">
+            <div class="form-group">
+                <label for="title">Title *</label>
+                <input type="text" id="title" name="title" value="{{ material.title }}" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <select id="subject" name="subject" required>
+                        <option value="Mathematics" {% if material.subject == 'Mathematics' %}selected{% endif %}>Mathematics</option>
+                        <option value="Science" {% if material.subject == 'Science' %}selected{% endif %}>Science</option>
+                        <option value="English" {% if material.subject == 'English' %}selected{% endif %}>English</option>
+                        <option value="Social Studies" {% if material.subject == 'Social Studies' %}selected{% endif %}>Social Studies</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="grade">Grade *</label>
+                    <select id="grade" name="grade" required>
+                        <option value="5" {% if material.grade == 5 %}selected{% endif %}>Grade 5</option>
+                        <option value="6" {% if material.grade == 6 %}selected{% endif %}>Grade 6</option>
+                        <option value="7" {% if material.grade == 7 %}selected{% endif %}>Grade 7</option>
+                        <option value="8" {% if material.grade == 8 %}selected{% endif %}>Grade 8</option>
+                        <option value="9" {% if material.grade == 9 %}selected{% endif %}>Grade 9</option>
+                        <option value="10" {% if material.grade == 10 %}selected{% endif %}>Grade 10</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="content">Content *</label>
+                <textarea id="content" name="content" rows="12" required>{{ material.content }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="file_path">Video File Path (optional)</label>
+                <input type="text" id="file_path" name="file_path" value="{{ material.file_path or '' }}" placeholder="e.g., grade5_math_basics.mp4">
+                <small>Enter the filename of the video in the /static/videos/ directory</small>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Material</button>
+                <a href="/admin/materials" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('editMaterialForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        subject: document.getElementById('subject').value,
+        grade: parseInt(document.getElementById('grade').value),
+        content: document.getElementById('content').value,
+        file_path: document.getElementById('file_path').value || null
+    };
+    
+    try {
+        const response = await fetch('/admin/materials/{{ material.id }}/edit', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        const messageDiv = document.getElementById('message');
+        
+        if (data.success) {
+            messageDiv.className = 'message success';
+            messageDiv.textContent = 'Material updated successfully!';
+            setTimeout(() => {
+                window.location.href = '/admin/materials';
+            }, 1500);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.textContent = 'Failed to update material';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('message').className = 'message error';
+        document.getElementById('message').textContent = 'An error occurred';
+    }
+});
+</script>
+{% endblock %}

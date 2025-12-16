@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Discussions - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>💬 Discussion Forum</h1>
+        <p>Connect with peers, ask questions, and share knowledge</p>
+    </div>
+</div>
+
+<div class="container">
+    {% if session.username %}
+    <div class="action-bar">
+        <button class="btn btn-primary" onclick="openNewDiscussion()">+ New Discussion</button>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <p>Please <a href="/login">login</a> to create discussions and participate in conversations.</p>
+    </div>
+    {% endif %}
+
+    <div class="discussions-list">
+        {% if discussions %}
+            {% for discussion in discussions %}
+            <div class="discussion-item{% if discussion.is_admin %} admin-post{% endif %}">
+                <div class="discussion-header">
+                    <h3><a href="/discussion/{{ discussion.id }}">{{ discussion.title }}</a></h3>
+                    {% if discussion.subject %}
+                        <span class="subject-badge">{{ discussion.subject }}</span>
+                    {% endif %}
+                </div>
+                <p class="discussion-preview">{{ discussion.content[:200] }}{% if discussion.content|length > 200 %}...{% endif %}</p>
+                <div class="discussion-meta">
+                    <span class="author{% if discussion.is_admin %} admin-author{% endif %}">By {{ discussion.username }}{% if discussion.is_admin %} <span class="admin-badge">(Admin)</span>{% endif %}</span>
+                    <span class="date">{{ discussion.created_at }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-content">
+                <p>No discussions yet. Be the first to start a conversation!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- New Discussion Modal -->
+<div id="newDiscussionModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeNewDiscussion()">&times;</span>
+        <h2>Create New Discussion</h2>
+        <form id="newDiscussionForm">
+            <div class="form-group">
+                <label for="discussionTitle">Title</label>
+                <input type="text" id="discussionTitle" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="discussionSubject">Subject</label>
+                <select id="discussionSubject">
+                    <option value="">General</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="English">English</option>
+                    <option value="Social Studies">Social Studies</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="discussionContent">Content</label>
+                <textarea id="discussionContent" rows="6" required></textarea>
+            </div>
+            
+            <div id="discussionMessage" class="message"></div>
+            
+            <button type="submit" class="btn btn-primary">Post Discussion</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openNewDiscussion() {
+    document.getElementById('newDiscussionModal').style.display = 'block';
+}
+
+function closeNewDiscussion() {
+    document.getElementById('newDiscussionModal').style.display = 'none';
+    document.getElementById('newDiscussionForm').reset();
+}
+
+document.getElementById('newDiscussionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('discussionTitle').value,
+        subject: document.getElementById('discussionSubject').value,
+        content: document.getElementById('discussionContent').value
+    };
+    
+    try {
+        const response = await fetch('/api/discussions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        const messageDiv = document.getElementById('discussionMessage');
+        
+        if (data.success) {
+            messageDiv.className = 'message success';
+            messageDiv.textContent = 'Discussion created successfully!';
+            setTimeout(() => {
+                window.location.href = '/discussion/' + data.discussion_id;
+            }, 1000);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.textContent = data.message;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('discussionMessage').className = 'message error';
+        document.getElementById('discussionMessage').textContent = 'An error occurred. Please try again.';
+    }
+});
+
+window.onclick = function(event) {
+    const modal = document.getElementById('newDiscussionModal');
+    if (event.target == modal) {
+        closeNewDiscussion();
+    }
+}
+</script>
+{% endblock %}

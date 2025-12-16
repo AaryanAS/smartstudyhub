@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1>Welcome to Smart Study Hub</h1>
+        <p class="hero-subtitle">Offline-First Education Platform for Students (Class 5-10)</p>
+        <p class="hero-description">
+            Access quality education anytime, anywhere - even without internet connectivity. 
+            Your learning journey continues offline!
+        </p>
+        
+        {% if not session.username %}
+        <div class="cta-buttons">
+            <a href="/register" class="btn btn-primary">Get Started</a>
+            <a href="/login" class="btn btn-secondary">Login</a>
+        </div>
+        {% else %}
+        <div class="welcome-message">
+            <h2>Welcome back, {{ session.username }}! 👋</h2>
+            <p>You're in Grade {{ session.grade }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2>Platform Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Study Materials</h3>
+                <p>Access comprehensive study materials for all subjects, available offline</p>
+                <a href="/study-materials" class="btn btn-small">Explore</a>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Interactive Quizzes</h3>
+                <p>Test your knowledge with subject-wise quizzes and track your progress</p>
+                <a href="/quizzes" class="btn btn-small">Take Quiz</a>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>Discussion Forum</h3>
+                <p>Connect with peers, ask questions, and share knowledge</p>
+                <a href="/discussions" class="btn btn-small">Join Discussion</a>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Career Guidance</h3>
+                <p>Explore different career paths and plan your future</p>
+                <a href="/career-guidance" class="btn btn-small">Learn More</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="about-section">
+    <div class="container">
+        <h2>About Smart Study Hub</h2>
+        <p>
+            Smart Study Hub is designed to bridge the educational gap for students in semi-urban 
+            and rural areas by providing a lightweight and offline-accessible learning platform. 
+            We believe that limited internet connectivity should not be a barrier to quality education.
+        </p>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Offline Access</h3>
+                <p>Learn without internet</p>
+            </div>
+            <div class="stat-card">
+                <h3>Grades 5-10</h3>
+                <p>Comprehensive coverage</p>
+            </div>
+            <div class="stat-card">
+                <h3>All Subjects</h3>
+                <p>Complete curriculum</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

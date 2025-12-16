@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Career Guidance - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>🎯 Career Guidance</h1>
+        <p>Explore different career paths and plan your future</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Aptitude Test Banner -->
+    <div class="aptitude-banner">
+        <h2>🔍 Discover Your Ideal Career Path</h2>
+        <p>Take our free aptitude tests to identify careers that match your interests and strengths</p>
+        <a href="/aptitude-tests" class="btn btn-primary">Take Aptitude Test</a>
+    </div>
+
+    <div class="filter-section">
+        <form method="GET" action="/career-guidance" class="filter-form">
+            <div class="filter-group">
+                <label for="category">Category:</label>
+                <select name="category" id="category" onchange="this.form.submit()">
+                    <option value="all" {% if category == 'all' %}selected{% endif %}>All Categories</option>
+                    <option value="Technology" {% if category == 'Technology' %}selected{% endif %}>Technology</option>
+                    <option value="Medical" {% if category == 'Medical' %}selected{% endif %}>Medical</option>
+                    <option value="Education" {% if category == 'Education' %}selected{% endif %}>Education</option>
+                    <option value="Engineering" {% if category == 'Engineering' %}selected{% endif %}>Engineering</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="career-grid">
+        {% if careers %}
+            {% for career in careers %}
+            <div class="career-card">
+                <div class="career-header">
+                    <h3>{{ career.title }}</h3>
+                    <span class="category-badge">{{ career.category }}</span>
+                </div>
+                <div class="career-content">
+                    <p>{{ career.content }}</p>
+                    {% if career.requirements %}
+                    <div class="career-requirements">
+                        <h4>Requirements:</h4>
+                        <p>{{ career.requirements }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <button class="btn btn-small" onclick="viewCareerDetails({{ career.id }})">Learn More</button>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-content">
+                <p>No career guidance available for the selected category.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewCareerDetails(id) {
+    alert('Detailed career information would be displayed here. Career ID: ' + id);
+    // In a full implementation, this would open a modal or navigate to a detail page
+}
+</script>
+{% endblock %}

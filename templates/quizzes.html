@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Quizzes - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>📝 Interactive Quizzes</h1>
+        <p>Test your knowledge and track your progress</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-section">
+        <form method="GET" action="/quizzes" class="filter-form">
+            <!-- Grade selection removed - users can only access their own grade -->
+        </form>
+    </div>
+
+    <div class="quiz-grid">
+        {% if quizzes %}
+            {% for quiz in quizzes %}
+            <div class="quiz-card">
+                <div class="quiz-header">
+                    <h3>{{ quiz.title }}</h3>
+                    <span class="subject-badge">{{ quiz.subject }}</span>
+                </div>
+                <div class="quiz-info">
+                    <p>Grade: {{ quiz.grade }}</p>
+                    <p>Questions: {{ quiz.questions|length if quiz.questions else 'N/A' }}</p>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="startQuiz({{ quiz.id }}, '{{ quiz.questions }}')">Start Quiz</button>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-content">
+                <p>No quizzes available for the selected grade.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quiz Modal -->
+<div id="quizModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeQuiz()">&times;</span>
+        <h2 id="quizTitle"></h2>
+        <div id="quizContent"></div>
+        <div id="quizResult" style="display: none;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentQuiz = null;
+let currentQuestion = 0;
+let score = 0;
+let userAnswers = [];
+
+function startQuiz(quizId, questionsJson) {
+    try {
+        currentQuiz = JSON.parse(questionsJson);
+        currentQuestion = 0;
+        score = 0;
+        userAnswers = [];
+        
+        document.getElementById('quizModal').style.display = 'block';
+        document.getElementById('quizResult').style.display = 'none';
+        showQuestion();
+    } catch (error) {
+        console.error('Error parsing quiz data:', error);
+        alert('Error loading quiz. Please try again.');
+    }
+}
+
+function showQuestion() {
+    if (!currentQuiz || currentQuestion >= currentQuiz.length) {
+        showResults();
+        return;
+    }
+    
+    const question = currentQuiz[currentQuestion];
+    const quizContent = document.getElementById('quizContent');
+    
+    quizContent.innerHTML = `
+        <div class="question">
+            <h3>Question ${currentQuestion + 1} of ${currentQuiz.length}</h3>
+            <p>${question.question}</p>
+            <div class="options">
+                ${question.options.map((option, index) => `
+                    <button class="option-btn" onclick="selectAnswer(${index})">${option}</button>
+                `).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function selectAnswer(answerIndex) {
+    const question = currentQuiz[currentQuestion];
+    userAnswers.push(answerIndex);
+    
+    if (answerIndex === question.answer) {
+        score++;
+    }
+    
+    currentQuestion++;
+    showQuestion();
+}
+
+function showResults() {
+    const percentage = (score / currentQuiz.length) * 100;
+    const quizContent = document.getElementById('quizContent');
+    const quizResult = document.getElementById('quizResult');
+    
+    quizContent.style.display = 'none';
+    quizResult.style.display = 'block';
+    
+    quizResult.innerHTML = `
+        <h2>Quiz Complete! 🎉</h2>
+        <div class="result-stats">
+            <p>Score: ${score} / ${currentQuiz.length}</p>
+            <p>Percentage: ${percentage.toFixed(1)}%</p>
+        </div>
+        <button class="btn btn-primary" onclick="closeQuiz()">Close</button>
+    `;
+}
+
+function closeQuiz() {
+    document.getElementById('quizModal').style.display = 'none';
+    currentQuiz = null;
+    currentQuestion = 0;
+    score = 0;
+    userAnswers = [];
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('quizModal');
+    if (event.target == modal) {
+        closeQuiz();
+    }
+}
+</script>
+{% endblock %}

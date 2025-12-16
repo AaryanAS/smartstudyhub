@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}{{ test.title }} - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>🧠 {{ test.title }}</h1>
+        <p>{{ test.description }}</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="test-container">
+        <form id="aptitudeTestForm">
+            <input type="hidden" id="testId" value="{{ test.id }}">
+            
+            <div class="questions-list">
+                {% for question in questions %}
+                <div class="question-item" data-question="{{ loop.index0 }}">
+                    <h3>Question {{ loop.index }} of {{ questions|length }}</h3>
+                    <p class="question-text">{{ question.question }}</p>
+                    
+                    <div class="options-list">
+                        {% for option in question.options %}
+                        <div class="option-item">
+                            <input type="radio" 
+                                   id="q{{ loop.index0 }}_opt{{ loop.index0 }}" 
+                                   name="question_{{ loop.index0 }}" 
+                                   value="{{ loop.index0 }}"
+                                   required>
+                            <label for="q{{ loop.index0 }}_opt{{ loop.index0 }}">{{ option }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="navigation-buttons">
+                <button type="button" id="prevBtn" class="btn btn-secondary" disabled>Previous</button>
+                <button type="button" id="nextBtn" class="btn btn-primary">Next</button>
+                <button type="submit" id="submitBtn" class="btn btn-success" style="display: none;">Submit Test</button>
+            </div>
+            
+            <div id="message" class="message"></div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentQuestion = 0;
+const totalQuestions = {{ questions|length }};
+const form = document.getElementById('aptitudeTestForm');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const submitBtn = document.getElementById('submitBtn');
+const questionItems = document.querySelectorAll('.question-item');
+
+// Show the first question
+showQuestion(currentQuestion);
+
+// Navigation functions
+function showQuestion(index) {
+    // Hide all questions
+    questionItems.forEach(item => {
+        item.style.display = 'none';
+    });
+    
+    // Show current question
+    questionItems[index].style.display = 'block';
+    
+    // Update button states
+    prevBtn.disabled = index === 0;
+    nextBtn.style.display = index === totalQuestions - 1 ? 'none' : 'inline-block';
+    submitBtn.style.display = index === totalQuestions - 1 ? 'inline-block' : 'none';
+}
+
+// Next button handler
+nextBtn.addEventListener('click', () => {
+    if (currentQuestion < totalQuestions - 1) {
+        // Check if current question is answered
+        const selectedOption = document.querySelector(`input[name="question_${currentQuestion}"]:checked`);
+        if (!selectedOption) {
+            alert('Please select an answer before proceeding.');
+            return;
+        }
+        
+        currentQuestion++;
+        showQuestion(currentQuestion);
+    }
+});
+
+// Previous button handler
+prevBtn.addEventListener('click', () => {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+    }
+});
+
+// Form submission handler
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Validate all questions are answered
+    let allAnswered = true;
+    for (let i = 0; i < totalQuestions; i++) {
+        const selectedOption = document.querySelector(`input[name="question_${i}"]:checked`);
+        if (!selectedOption) {
+            allAnswered = false;
+            break;
+        }
+    }
+    
+    if (!allAnswered) {
+        alert('Please answer all questions before submitting.');
+        return;
+    }
+    
+    // Collect answers
+    const answers = [];
+    for (let i = 0; i < totalQuestions; i++) {
+        const selectedOption = document.querySelector(`input[name="question_${i}"]:checked`);
+        answers.push(parseInt(selectedOption.value));
+    }
+    
+    // Submit test
+    try {
+        const response = await fetch('/api/aptitude-tests/{{ test.id }}/submit', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                answers: answers
+            })
+        });
+        
+        const data = await response.json();
+        const messageDiv = document.getElementById('message');
+        
+        if (data.success) {
+            messageDiv.className = 'message success';
+            messageDiv.innerHTML = `
+                <h3>Test Completed Successfully!</h3>
+                <p>Your score: ${data.score}/${totalQuestions * 4}</p>
+                <p>Based on your results, we recommend exploring careers in: ${data.recommendations.join(', ')}</p>
+                <a href="/career-guidance" class="btn btn-primary">View Career Recommendations</a>
+            `;
+            
+            // Hide the form
+            document.querySelector('.test-container').style.display = 'none';
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.textContent = data.message || 'Failed to submit test';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('message').className = 'message error';
+        document.getElementById('message').textContent = 'An error occurred. Please try again.';
+    }
+});
+</script>
+{% endblock %}

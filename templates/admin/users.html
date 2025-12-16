@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>👥 User Management</h1>
+        <p>View and manage all registered users</p>
+        <a href="/admin" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div class="admin-content">
+        <div class="content-header">
+            <h2>All Users ({{ users|length }})</h2>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Grade</th>
+                        <th>Admin</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>Grade {{ user.grade }}</td>
+                        <td>
+                            <span class="badge {% if user.is_admin %}badge-success{% else %}badge-secondary{% endif %}">
+                                {% if user.is_admin %}Admin{% else %}User{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ user.created_at }}</td>
+                        <td>
+                            <button onclick="toggleAdmin({{ user.id }})" class="btn btn-small btn-warning">
+                                {% if user.is_admin %}Remove Admin{% else %}Make Admin{% endif %}
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function toggleAdmin(userId) {
+    if (!confirm('Are you sure you want to change admin status for this user?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/users/${userId}/toggle-admin`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'}
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            location.reload();
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to update user');
+    }
+}
+</script>
+{% endblock %}

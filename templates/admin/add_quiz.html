@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Add Quiz - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📝 Create New Quiz</h1>
+        <p>Add interactive quiz for students</p>
+        <a href="/admin/quizzes" class="btn btn-secondary">← Back to Quizzes</a>
+    </div>
+
+    <div class="admin-form-container">
+        <form id="addQuizForm" class="admin-form">
+            <div class="form-group">
+                <label for="title">Quiz Title *</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <select id="subject" name="subject" required>
+                        <option value="">Select Subject</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Science">Science</option>
+                        <option value="English">English</option>
+                        <option value="Social Studies">Social Studies</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="grade">Grade *</label>
+                    <select id="grade" name="grade" required>
+                        <option value="">Select Grade</option>
+                        <option value="5">Grade 5</option>
+                        <option value="6">Grade 6</option>
+                        <option value="7">Grade 7</option>
+                        <option value="8">Grade 8</option>
+                        <option value="9">Grade 9</option>
+                        <option value="10">Grade 10</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="questions-section" id="questionsSection">
+                <h3>Questions</h3>
+                <div id="questionsList"></div>
+                <button type="button" onclick="addQuestion()" class="btn btn-secondary">+ Add Question</button>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Quiz</button>
+                <a href="/admin/quizzes" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let questionCount = 0;
+const questions = [];
+
+function addQuestion() {
+    questionCount++;
+    const questionDiv = document.createElement('div');
+    questionDiv.className = 'question-item';
+    questionDiv.innerHTML = `
+        <h4>Question ${questionCount}</h4>
+        <div class="form-group">
+            <label>Question Text *</label>
+            <input type="text" id="q${questionCount}_text" required>
+        </div>
+        <div class="form-group">
+            <label>Option 1 *</label>
+            <input type="text" id="q${questionCount}_opt0" required>
+        </div>
+        <div class="form-group">
+            <label>Option 2 *</label>
+            <input type="text" id="q${questionCount}_opt1" required>
+        </div>
+        <div class="form-group">
+            <label>Option 3 *</label>
+            <input type="text" id="q${questionCount}_opt2" required>
+        </div>
+        <div class="form-group">
+            <label>Option 4 *</label>
+            <input type="text" id="q${questionCount}_opt3" required>
+        </div>
+        <div class="form-group">
+            <label>Correct Answer (0-3) *</label>
+            <input type="number" id="q${questionCount}_answer" min="0" max="3" required>
+        </div>
+        <button type="button" onclick="removeQuestion(${questionCount})" class="btn btn-small btn-danger">Remove</button>
+        <hr>
+    `;
+    document.getElementById('questionsList').appendChild(questionDiv);
+}
+
+function removeQuestion(id) {
+    const questionDiv = document.querySelector(`#q${id}_text`).closest('.question-item');
+    questionDiv.remove();
+}
+
+document.getElementById('addQuizForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const questions = [];
+    for (let i = 1; i <= questionCount; i++) {
+        const textEl = document.getElementById(`q${i}_text`);
+        if (textEl) {
+            questions.push({
+                question: textEl.value,
+                options: [
+                    document.getElementById(`q${i}_opt0`).value,
+                    document.getElementById(`q${i}_opt1`).value,
+                    document.getElementById(`q${i}_opt2`).value,
+                    document.getElementById(`q${i}_opt3`).value
+                ],
+                answer: parseInt(document.getElementById(`q${i}_answer`).value)
+            });
+        }
+    }
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        subject: document.getElementById('subject').value,
+        grade: parseInt(document.getElementById('grade').value),
+        questions: questions
+    };
+    
+    try {
+        const response = await fetch('/admin/quizzes/add', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        const messageDiv = document.getElementById('message');
+        
+        if (data.success) {
+            messageDiv.className = 'message success';
+            messageDiv.textContent = 'Quiz added successfully!';
+            setTimeout(() => {
+                window.location.href = '/admin/quizzes';
+            }, 1500);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.textContent = 'Failed to add quiz';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('message').className = 'message error';
+        document.getElementById('message').textContent = 'An error occurred';
+    }
+});
+</script>
+{% endblock %}

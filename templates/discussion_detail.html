@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ discussion.title }} - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="breadcrumb">
+        <a href="/discussions">← Back to Discussions</a>
+    </div>
+
+    <div class="discussion-detail">
+        <div class="discussion-header">
+            <h1>{{ discussion.title }}</h1>
+            {% if discussion.subject %}
+                <span class="subject-badge">{{ discussion.subject }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="discussion-content">
+            <div class="discussion-meta">
+                <span class="author{% if discussion.is_admin %} admin-author{% endif %}">{{ discussion.username }}{% if discussion.is_admin %} <span class="admin-badge">(Admin)</span>{% endif %}</span>
+                <span class="date">{{ discussion.created_at }}</span>
+            </div>
+            <p>{{ discussion.content }}</p>
+        </div>
+    </div>
+
+    <div class="replies-section">
+        <h2>Replies ({{ replies|length }})</h2>
+        
+        {% if session.username %}
+        <div class="reply-form">
+            <h3>Add a Reply</h3>
+            <form id="replyForm">
+                <div class="form-group">
+                    <textarea id="replyContent" rows="4" placeholder="Write your reply..." required></textarea>
+                </div>
+                <div id="replyMessage" class="message"></div>
+                <button type="submit" class="btn btn-primary">Post Reply</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <p>Please <a href="/login">login</a> to reply to this discussion.</p>
+        </div>
+        {% endif %}
+
+        <div class="replies-list">
+            {% if replies %}
+                {% for reply in replies %}
+                <div class="reply-item{% if reply.is_admin %} admin-reply{% endif %}">
+                    <div class="reply-meta">
+                        <span class="author{% if reply.is_admin %} admin-author{% endif %}">{{ reply.username }}{% if reply.is_admin %} <span class="admin-badge">(Admin)</span>{% endif %}</span>
+                        <span class="date">{{ reply.created_at }}</span>
+                    </div>
+                    <p>{{ reply.content }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-content">No replies yet. Be the first to reply!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('replyForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const content = document.getElementById('replyContent').value;
+    const discussionId = {{ discussion.id }};
+    
+    try {
+        const response = await fetch(`/api/discussions/${discussionId}/reply`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ content })
+        });
+        
+        const data = await response.json();
+        const messageDiv = document.getElementById('replyMessage');
+        
+        if (data.success) {
+            messageDiv.className = 'message success';
+            messageDiv.textContent = 'Reply posted successfully!';
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.textContent = data.message;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('replyMessage').className = 'message error';
+        document.getElementById('replyMessage').textContent = 'An error occurred. Please try again.';
+    }
+});
+</script>
+{% endblock %}

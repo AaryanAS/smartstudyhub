@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Study Materials - Smart Study Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>📚 Study Materials</h1>
+        <p>Access comprehensive study materials for all subjects</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-section">
+        <form method="GET" action="/study-materials" class="filter-form">
+            <!-- Grade selection removed - users can only access their own grade -->
+            
+            <div class="filter-group">
+                <label for="subject">Subject:</label>
+                <select name="subject" id="subject" onchange="this.form.submit()">
+                    <option value="all" {% if subject == 'all' %}selected{% endif %}>All Subjects</option>
+                    <option value="Mathematics" {% if subject == 'Mathematics' %}selected{% endif %}>Mathematics</option>
+                    <option value="Science" {% if subject == 'Science' %}selected{% endif %}>Science</option>
+                    <option value="English" {% if subject == 'English' %}selected{% endif %}>English</option>
+                    <option value="Social Studies" {% if subject == 'Social Studies' %}selected{% endif %}>Social Studies</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="materials-grid">
+        {% if materials %}
+            {% for material in materials %}
+            <div class="material-card">
+                <div class="material-header">
+                    <h3>{{ material.title }}</h3>
+                    <span class="subject-badge">{{ material.subject }}</span>
+                </div>
+                <p class="material-content">{{ material.content }}</p>
+                <div class="material-footer">
+                    <span class="grade-tag">Grade {{ material.grade }}</span>
+                    <a href="{{ url_for('study_material_detail', material_id=material.id) }}" class="btn btn-small">View Material</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-content">
+                <p>No study materials found for the selected filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewMaterial(id) {
+    alert('Material content would be displayed here. Material ID: ' + id);
+    // In a full implementation, this would open a modal or navigate to a detail page
+}
+</script>
+{% endblock %}

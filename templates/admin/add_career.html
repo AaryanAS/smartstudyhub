@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Add Career Guide - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>🎯 Add New Career Guide</h1>
+        <p>Create career guidance content for students</p>
+        <a href="/admin/careers" class="btn btn-secondary">← Back to Career Guides</a>
+    </div>
+
+    <div class="admin-form-container">
+        <form id="addCareerForm" class="admin-form">
+            <div class="form-group">
+                <label for="title">Career Title *</label>
+                <input type="text" id="title" name="title" placeholder="e.g., Software Engineer" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Medical">Medical</option>
+                    <option value="Education">Education</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Business">Business</option>
+                    <option value="Arts">Arts</option>
+                    <option value="Science">Science</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="content">Description *</label>
+                <textarea id="content" name="content" rows="6" required placeholder="Describe the career path, job responsibilities, and opportunities..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="requirements">Requirements</label>
+                <textarea id="requirements" name="requirements" rows="4" placeholder="Educational qualifications, skills needed, certifications, etc."></textarea>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Career Guide</button>
+                <a href="/admin/careers" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addCareerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('title').value,
+        category: document.getElementById('category').value,
+        content: document.getElementById('content').value,
+        requirements: document.getElementById('requirements').value
+    };
+    
+    try {
+        const response = await fetch('/admin/careers/add', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        const messageDiv = document.getElementById('message');
+        
+        if (data.success) {
+            messageDiv.className = 'message success';
+            messageDiv.textContent = 'Career guide added successfully!';
+            setTimeout(() => {
+                window.location.href = '/admin/careers';
+            }, 1500);
+        } else {
+            messageDiv.className = 'message error';
+            messageDiv.textContent = 'Failed to add career guide';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('message').className = 'message error';
+        document.getElementById('message').textContent = 'An error occurred';
+    }
+});
+</script>
+{% endblock %}
